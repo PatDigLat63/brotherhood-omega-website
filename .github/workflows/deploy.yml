@@ -6,14 +6,15 @@ on:
   pull_request:
     branches: [main]
 
+# Allow only one concurrent deployment
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
 permissions:
   contents: read
   pages: write
   id-token: write
-
-concurrency:
-  group: "pages"
-  cancel-in-progress: false
 
 jobs:
   build:
@@ -32,10 +33,10 @@ jobs:
         run: npm ci
 
       - name: Lint (non-blocking)
-        run: npm run lint || echo "No lint script or lint failed — continuing"
+        run: npm run lint || echo "⚠️ Lint failed or no lint script — continuing"
 
       - name: Test (non-blocking)
-        run: npm test || echo "No tests or tests failed — continuing"
+        run: npm test || echo "⚠️ Tests failed or no test script — continuing"
 
       - name: Build
         run: npm run build
@@ -48,7 +49,14 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    
+    # Only deploy on push to main
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+
+    # Required permissions for GitHub Pages
+    permissions:
+      pages: write
+      id-token: write
 
     environment:
       name: github-pages
