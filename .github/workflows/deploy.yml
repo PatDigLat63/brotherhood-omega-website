@@ -198,7 +198,7 @@ jobs:
 
       - name: Notify Commander — SUCCESS
         if: success()
-        uses: appleboy/telegram-action@v0.1.1
+        uses: appleboy/telegram-action@2efd23283ae25229a0b4d315d5d33f73b346ef99
         with:
           to: ${{ secrets.OMEGA_TELEGRAM_CHAT_ID }}
           token: ${{ secrets.OMEGA_TELEGRAM_BOT_TOKEN }}
@@ -217,7 +217,7 @@ jobs:
 
       - name: Notify Commander — FAILURE
         if: failure()
-        uses: appleboy/telegram-action@v0.1.1
+        uses: appleboy/telegram-action@2efd23283ae25229a0b4d315d5d33f73b346ef99
         with:
           to: ${{ secrets.OMEGA_TELEGRAM_CHAT_ID }}
           token: ${{ secrets.OMEGA_TELEGRAM_BOT_TOKEN }}
