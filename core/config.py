@@ -1,5 +1,6 @@
 """Configuration with Pydantic settings"""
 import os
+from pathlib import Path
 from typing import Optional, List
 from pydantic import Field, SecretStr, ValidationError
 from pydantic_settings import BaseSettings
@@ -7,25 +8,25 @@ from pydantic_settings import BaseSettings
 class Settings(BaseSettings):
     DROPLET_IP: str = "206.189.118.255"
     # Security - REQUIRED: Must be set via environment variables, no defaults
-    MASTER_ENCRYPTION_KEY: SecretStr = Field(..., validation_alias="MASTER_ENCRYPTION_KEY")
-    JWT_SECRET_KEY: SecretStr = Field(..., validation_alias="JWT_SECRET_KEY")
-    TELEGRAM_BOT_TOKEN: SecretStr = Field(..., validation_alias="TELEGRAM_BOT_TOKEN")
+    MASTER_ENCRYPTION_KEY: SecretStr = Field(...)
+    JWT_SECRET_KEY: SecretStr = Field(...)
+    TELEGRAM_BOT_TOKEN: SecretStr = Field(...)
     # Agent seeds - REQUIRED: Must be set via environment variables, no defaults
-    A2A_PATRICK_SEED: SecretStr = Field(..., validation_alias="A2A_PATRICK_SEED")
-    A2A_HASHIM_SEED: SecretStr = Field(..., validation_alias="A2A_HASHIM_SEED")
-    A2A_BOSSMAN_SEED: SecretStr = Field(..., validation_alias="A2A_BOSSMAN_SEED")
-    A2A_DJ_SEED: SecretStr = Field(..., validation_alias="A2A_DJ_SEED")
+    A2A_PATRICK_SEED: SecretStr = Field(...)
+    A2A_HASHIM_SEED: SecretStr = Field(...)
+    A2A_BOSSMAN_SEED: SecretStr = Field(...)
+    A2A_DJ_SEED: SecretStr = Field(...)
     # Agent API Keys - REQUIRED: Must be set via environment variables, no defaults
-    AGENT_PATRICK_API_KEY: SecretStr = Field(..., validation_alias="AGENT_PATRICK_API_KEY")
-    AGENT_HASHIM_API_KEY: SecretStr = Field(..., validation_alias="AGENT_HASHIM_API_KEY")
-    AGENT_BOSSMAN_API_KEY: SecretStr = Field(..., validation_alias="AGENT_BOSSMAN_API_KEY")
-    AGENT_DJ_API_KEY: SecretStr = Field(..., validation_alias="AGENT_DJ_API_KEY")
+    AGENT_PATRICK_API_KEY: SecretStr = Field(...)
+    AGENT_HASHIM_API_KEY: SecretStr = Field(...)
+    AGENT_BOSSMAN_API_KEY: SecretStr = Field(...)
+    AGENT_DJ_API_KEY: SecretStr = Field(...)
     # External API Keys - Optional
-    HELIUS_API_KEY: Optional[SecretStr] = Field(None, validation_alias="HELIUS_API_KEY")
-    BIRDEYE_API_KEY: Optional[SecretStr] = Field(None, validation_alias="BIRDEYE_API_KEY")
+    HELIUS_API_KEY: Optional[SecretStr] = Field(None)
+    BIRDEYE_API_KEY: Optional[SecretStr] = Field(None)
     # Database and Cache - REQUIRED
-    DATABASE_URL: str = Field(..., validation_alias="DATABASE_URL")
-    REDIS_URL: str = Field(..., validation_alias="REDIS_URL")
+    DATABASE_URL: str = Field(...)
+    REDIS_URL: str = Field(...)
     # JWT Configuration
     JWT_ALGORITHM: str = "HS256"
     JWT_EXPIRATION_HOURS: int = 24
@@ -45,10 +46,10 @@ class Settings(BaseSettings):
     HEDERA_MIRROR_NODE: str = "https://mainnet-public.mirrornode.hedera.com"
     LIFI_API_URL: str = "https://li.quest/v1"
     # Telegram Configuration - REQUIRED
-    TELEGRAM_CHAT_ID: str = Field(..., validation_alias="TELEGRAM_CHAT_ID")
-    TELEGRAM_WEBHOOK_URL: str = Field(..., validation_alias="TELEGRAM_WEBHOOK_URL")
-    TELEGRAM_WEBHOOK_SECRET: str = Field(..., validation_alias="TELEGRAM_WEBHOOK_SECRET")
-    GOD_USER_IDS: str = Field(..., validation_alias="GOD_USER_IDS")
+    TELEGRAM_CHAT_ID: str = Field(...)
+    TELEGRAM_WEBHOOK_URL: str = Field(...)
+    TELEGRAM_WEBHOOK_SECRET: str = Field(...)
+    GOD_USER_IDS: str = Field(...)
     # Logging
     LOG_LEVEL: str = "INFO"
     LOG_FORMAT: str = "json"
@@ -72,7 +73,7 @@ class Settings(BaseSettings):
     ARB_MAX_BRIDGE_TIME_MIN: int = 30
     DEAD_POSITION_THRESHOLD_DAYS: int = 30
     
-    model_config = {"env_file": ".env", "extra": "ignore"}
+    model_config = {"env_file": str(Path(__file__).parent.parent / ".env"), "extra": "ignore"}
     
     @property
     def god_user_ids_list(self) -> List[int]:
@@ -94,7 +95,14 @@ class Settings(BaseSettings):
 _settings: Optional[Settings] = None
 
 def get_settings() -> Settings:
-    """Get or create settings instance (lazy-loaded)."""
+    """Get or create settings instance (lazy-loaded).
+    
+    Returns:
+        Settings: The application settings instance.
+        
+    Raises:
+        ValidationError: If required environment variables are not set.
+    """
     global _settings
     if _settings is None:
         _settings = Settings()
