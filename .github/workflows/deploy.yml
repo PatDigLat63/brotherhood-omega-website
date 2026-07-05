@@ -1,37 +1,69 @@
-      - name: Deploy to Droplet
-        if: always()
-        uses: appleboy/ssh-action@v1.0.3
+name: Deploy website
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
-          host: ${{ env.DROPLET_IP }}
-          username: ${{ env.DROPLET_USER }}
-          key: ${{ secrets.OMEGA_SSH_PRIVATE_KEY }}
-          port: ${{ secrets.OMEGA_SSH_PORT || 22 }}
-          script: |
-            set -e
-            echo "🔱 Brotherhood Omega Dynasty v6.0 — Deploying monitoring update..."
+          node-version: 20
+          cache: npm
 
-            cd /opt/omega-dynasty-v6 || (mkdir -p /opt/omega-dynasty-v6 && cd /opt/omega-dynasty-v6)
+      - name: Install dependencies
+        run: npm ci
 
-            if [ -d .git ]; then
-              git fetch origin main && git reset --hard origin/main
-            fi
+      - name: Run tests
+        run: npm test
 
-            # Write .env from secret
-            cat > .env << 'EOF'
-            ${{ secrets.OMEGA_ENV_FILE }}
-            EOF
-            chmod 600 .env
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-            # Apply new health checks + monitoring code
-            docker compose down || true
-            docker compose up -d --remove-orphans
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
 
-            sleep 95
+      - name: Install dependencies
+        run: npm ci
 
-            echo "=== Current Container Health ==="
-            docker ps --format "table {{.Names}}\t{{.Status}}"
+      - name: Build website
+        run: npm run build
 
-            echo "=== Running Health Monitor ==="
-            python bin/monitor.py status || echo "monitor.py not ready yet"
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
 
-            echo "✅ Deploy + Monitoring update complete"
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
