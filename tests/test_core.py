@@ -10,6 +10,8 @@ def test_config_validation(monkeypatch):
     """Verify config loads with test environment."""
     monkeypatch.setenv("MASTER_ENCRYPTION_KEY", "dGVzdC1rZXktZm9yLWNpLW9ubHktMzJieXRlcw==")
     monkeypatch.setenv("JWT_SECRET_KEY", "test-jwt-secret-for-ci-only-64-chars-long")
+    monkeypatch.setenv("DATABASE_URL", "postgresql+asyncpg://localhost:5432/test")
+    monkeypatch.setenv("REDIS_URL", "redis://localhost:6379/0")
     monkeypatch.setenv("HELIUS_API_KEY", "test")
     monkeypatch.setenv("BIRDEYE_API_KEY", "test")
     monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "123:test")
