@@ -51,7 +51,17 @@ class AuthenticationManager:
 _vault: Optional[Vault] = None
 
 def get_vault() -> Vault:
-    """Get or create vault instance (lazy-loaded)."""
+    """Get or create vault instance (lazy-loaded).
+    
+    This function provides lazy initialization of the vault to allow imports
+    without requiring environment variables to be set at import time.
+    
+    Returns:
+        Vault: The security vault instance for encryption/decryption.
+        
+    Raises:
+        ValidationError: If required environment variables (MASTER_ENCRYPTION_KEY) are not set.
+    """
     global _vault
     if _vault is None:
         _vault = Vault()
@@ -59,8 +69,9 @@ def get_vault() -> Vault:
 
 # Compatibility: provide vault instance on first import
 # This will fail if required env vars are not set
+# Type: Optional[Vault] - None if initialization fails
 try:
     vault = Vault()
 except (ValidationError, ValueError):
     # Fallback: vault will be initialized on first use via get_vault()
-    vault = None
+    vault = None  # type: ignore

@@ -97,6 +97,9 @@ _settings: Optional[Settings] = None
 def get_settings() -> Settings:
     """Get or create settings instance (lazy-loaded).
     
+    This function provides lazy initialization of settings to allow imports
+    without requiring environment variables to be set at import time.
+    
     Returns:
         Settings: The application settings instance.
         
@@ -110,8 +113,9 @@ def get_settings() -> Settings:
 
 # Compatibility: provide settings instance on first import
 # This will fail if required env vars are not set
+# Type: Optional[Settings] - None if initialization fails
 try:
     settings = Settings()
 except ValidationError:
     # Fallback: settings will be initialized on first use via get_settings()
-    settings = None
+    settings = None  # type: ignore
