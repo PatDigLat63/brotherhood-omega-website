@@ -1,6 +1,7 @@
 // Cloudflare Worker for serving static Brotherhood Omega website
 interface Env {
   ASSETS: Fetcher;
+  R2_LOGS?: R2Bucket;
 }
 
 export default {

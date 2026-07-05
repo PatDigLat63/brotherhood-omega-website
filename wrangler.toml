@@ -1,7 +1,6 @@
 name = "brotherhood-omega-website"
 main = "src/index.ts"
 compatibility_date = "2026-07-05"
-type = "service"
 
 [env.production]
 vars = { ENVIRONMENT = "production" }
