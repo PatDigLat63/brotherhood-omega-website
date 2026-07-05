@@ -6,6 +6,11 @@ type = "service"
 [env.production]
 vars = { ENVIRONMENT = "production" }
 
+# Static assets configuration
+[assets]
+directory = "dist"
+binding = "ASSETS"
+
 [[r2_buckets]]
 binding = "R2_LOGS"
 bucket_name = "omega-dynasty-logs"
@@ -14,4 +19,5 @@ preview_bucket_name = "omega-dynasty-logs-preview"
 [build]
 command = "npm run build"
 watch_paths = ["index.html", "css/**", "js/**"]
+
 

@@ -1,64 +1,46 @@
 // Cloudflare Worker for serving static Brotherhood Omega website
+interface Env {
+  ASSETS: Fetcher;
+  R2_LOGS: R2Bucket;
+}
+
 export default {
-  async fetch(request: Request): Promise<Response> {
+  async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     let pathname = url.pathname;
 
     // Default to index.html for root path
     if (pathname === "/" || pathname === "") {
-      pathname = "index.html";
+      pathname = "/index.html";
     }
 
-    // Remove leading slash for file path
-    const filePath = pathname.startsWith("/") ? pathname.slice(1) : pathname;
-
-    // Try to serve the file from the dist directory
     try {
-      // Determine content type based on file extension
-      let contentType = "text/html; charset=utf-8";
-      if (filePath.endsWith(".css")) {
-        contentType = "text/css; charset=utf-8";
-      } else if (filePath.endsWith(".js")) {
-        contentType = "application/javascript; charset=utf-8";
-      } else if (filePath.endsWith(".json")) {
-        contentType = "application/json; charset=utf-8";
-      } else if (filePath.endsWith(".png")) {
-        contentType = "image/png";
-      } else if (filePath.endsWith(".jpg") || filePath.endsWith(".jpeg")) {
-        contentType = "image/jpeg";
-      } else if (filePath.endsWith(".svg")) {
-        contentType = "image/svg+xml";
-      } else if (filePath.endsWith(".woff2")) {
-        contentType = "font/woff2";
+      // Use the ASSETS binding to serve files from the dist directory
+      const response = await env.ASSETS.fetch(new Request(new URL(pathname, request.url), request));
+      
+      if (response.status === 404) {
+        // Serve index.html for routes not found (SPA fallback)
+        return await env.ASSETS.fetch(new Request(new URL("/index.html", request.url), request));
       }
 
-      // Try to import the file
-      const file = await import(`../dist/${filePath}?raw`).catch(async () => {
-        // If file not found and it's not index.html, try serving index.html (for SPA routing)
-        if (filePath !== "index.html") {
-          try {
-            return await import("../dist/index.html?raw");
-          } catch {
-            return null;
-          }
-        }
-        return null;
-      });
-
-      if (file) {
-        return new Response(file.default, {
-          status: 200,
-          headers: {
-            "Content-Type": contentType,
-            "Cache-Control": "public, max-age=3600",
-          },
-        });
+      // Update cache headers for better performance
+      const headers = new Headers(response.headers);
+      
+      if (pathname.endsWith(".html")) {
+        // Shorter cache for HTML (in case of updates)
+        headers.set("Cache-Control", "public, max-age=3600");
+      } else if (pathname.endsWith(".js") || pathname.endsWith(".css")) {
+        // Longer cache for JS and CSS files
+        headers.set("Cache-Control", "public, max-age=31536000, immutable");
+      } else {
+        // Default cache for other assets
+        headers.set("Cache-Control", "public, max-age=86400");
       }
 
-      // If file not found, return 404
-      return new Response("Not Found", {
-        status: 404,
-        headers: { "Content-Type": "text/plain" },
+      return new Response(response.body, {
+        status: response.status,
+        statusText: response.statusText,
+        headers,
       });
     } catch (error) {
       console.error("Error serving file:", error);
@@ -69,4 +51,5 @@ export default {
     }
   },
 };
+
 
