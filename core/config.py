@@ -1,7 +1,7 @@
 """Configuration with Pydantic settings"""
 import os
 from typing import Optional, List
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, ValidationError
 from pydantic_settings import BaseSettings
 
 class Settings(BaseSettings):
@@ -104,13 +104,6 @@ def get_settings() -> Settings:
 # This will fail if required env vars are not set
 try:
     settings = Settings()
-except Exception:
+except ValidationError:
     # Fallback: settings will be initialized on first use via get_settings()
     settings = None
-
-def _get_or_create_settings() -> Settings:
-    """Internal helper to get settings, creating if needed."""
-    global settings
-    if settings is None:
-        settings = get_settings()
-    return settings

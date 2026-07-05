@@ -4,6 +4,7 @@ import hashlib
 from typing import Optional
 
 from cryptography.fernet import Fernet
+from pydantic import ValidationError
 from core.config import get_settings
 
 class SecurityError(Exception):
@@ -60,6 +61,6 @@ def get_vault() -> Vault:
 # This will fail if required env vars are not set
 try:
     vault = Vault()
-except Exception:
+except (ValidationError, ValueError):
     # Fallback: vault will be initialized on first use via get_vault()
     vault = None
