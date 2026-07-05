@@ -1,0 +1,17 @@
+name = "brotherhood-omega-website"
+main = "src/index.ts"
+compatibility_date = "2026-07-05"
+type = "service"
+
+[env.production]
+vars = { ENVIRONMENT = "production" }
+
+[[r2_buckets]]
+binding = "R2_LOGS"
+bucket_name = "omega-dynasty-logs"
+preview_bucket_name = "omega-dynasty-logs-preview"
+
+[build]
+command = "npm run build"
+watch_paths = ["index.html", "css/**", "js/**"]
+

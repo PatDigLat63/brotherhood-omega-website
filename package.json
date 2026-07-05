@@ -6,7 +6,8 @@
   "scripts": {
     "build": "mkdir -p dist/css dist/js && cp index.html dist/ && cp css/styles.css dist/css/ && cp js/main.js dist/js/",
     "test": "npm run build && test -f dist/index.html && test -f dist/css/styles.css && test -f dist/js/main.js && echo 'Website build validation passed'",
-    "dev": "echo 'Development server would start here'"
+    "dev": "echo 'Development server would start here'",
+    "deploy:cloudflare": "npm run build && wrangler deploy --env production"
   },
   "keywords": [
     "brotherhood",
@@ -23,5 +24,8 @@
     "cli-progress": "^3.12.0",
     "commander": "^11.1.0",
     "p-limit": "^7.3.0"
+  },
+  "devDependencies": {
+    "wrangler": "^3.60.0"
   }
 }
