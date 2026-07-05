@@ -33,10 +33,10 @@ jobs:
         run: npm ci
 
       - name: Lint (non-blocking)
-        run: npm run lint || echo "⚠️ Lint failed or no lint script — continuing"
+        run: npm run lint || echo "⚠️ Lint script not found — continuing"
 
-      - name: Test (non-blocking)
-        run: npm test || echo "⚠️ Tests failed or no test script — continuing"
+      - name: Test
+        run: npm test
 
       - name: Build
         run: npm run build
