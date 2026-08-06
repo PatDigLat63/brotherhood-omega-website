@@ -11,7 +11,7 @@ celery[redis]==5.3.4
 solders==0.15.1
 solana==0.30.0
 base58==2.1.1
-cryptography==48.0.1
+cryptography==50.0.0
 python-jose[cryptography]==3.4.0
 websockets==10.4
 aiogram==3.13.1
